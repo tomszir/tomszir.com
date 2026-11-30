@@ -11,10 +11,12 @@ interface Props {
   description?: string
   /** A post's dates: the page is shared as an article. */
   article?: { published: Date; updated?: Date | undefined }
+  /** Loads the monospace face on pages with prose or code blocks. */
+  codeFont?: boolean
 }
 
 const lang = langOf(Astro.url.pathname)
-const { title, description = site.description[lang], article } = Astro.props
+const { title, description = site.description[lang], article, codeFont = false } = Astro.props
 const pageTitle = title ? `${title} · ${site.name}` : site.name
 // Pages are built as files (`/cv.html`) but served without the extension, and the .html
 // address redirects, so the canonical URL drops it.
@@ -90,7 +92,7 @@ const alternates = translated.includes(english)
       })()
     </script>
     <Font cssVariable="--font-sans" preload />
-    <Font cssVariable="--font-mono" preload />
+    {(article || codeFont) && <Font cssVariable="--font-mono" />}
     <slot name="head" />
   </head>
   <body>
@@ -101,6 +103,7 @@ const alternates = translated.includes(english)
     </main>
     <Footer />
     <script>
+      import '../scripts/analytics'
       import '../scripts/clock'
       import '../scripts/sun'
       import '../scripts/glide'

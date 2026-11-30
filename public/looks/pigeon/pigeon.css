@@ -19,6 +19,10 @@
   font-display: swap;
 }
 
+html:root {
+  --content-width: calc(38.2 * var(--step-body) + 70px);
+}
+
 :root {
   --xp-title: linear-gradient(
     #0997ff,
@@ -154,6 +158,28 @@
   letter-spacing: 0;
 }
 
+:root .prose .section-note-btn {
+  min-width: 28px;
+  min-height: 26px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-family: 'Pigeon Tahoma', Tahoma, sans-serif;
+  font-size: 12px;
+}
+
+:root .prose .section-note-btn:hover,
+:root .prose .section-note-btn:focus-visible,
+:root .prose .section-note-btn[data-has-notes] {
+  border-color: var(--xp-button-edge);
+  background: var(--xp-button);
+  color: var(--xp-text);
+}
+
+:root .prose .section-note-btn:hover {
+  box-shadow: var(--xp-button-hover);
+}
+
 :root .prose li::marker {
   content: '\25A0\00A0\00A0';
   font-size: 0.7em;
@@ -263,6 +289,10 @@
 }
 
 @media (max-width: 640px) {
+  html:root {
+    --content-width: none;
+  }
+
   :root .prose {
     max-width: none;
     padding: 50px 16px 22px;

@@ -4,6 +4,7 @@ import type { GetStaticPaths } from 'astro'
 import Article from '../../components/Article.astro'
 import Icon from '../../components/Icon.astro'
 import JsonLd from '../../components/JsonLd.astro'
+import Signals from '../../components/Signals.astro'
 import Base from '../../layouts/Base.astro'
 import { formatDate, getPosts, type Post, readingMinutes } from '../../lib/posts'
 import { postData } from '../../lib/structured-data'
@@ -51,6 +52,7 @@ const { title, description, published, updated, look } = post.data
     <Article headings={headings} minutes={readingMinutes(post)}>
       <Content />
     </Article>
+    <Signals postKey={`writing/${post.id}`} headings={headings} />
     {
       (newer || older) && (
         <nav class="section" aria-label="More writing">
@@ -86,6 +88,7 @@ const { title, description, published, updated, look } = post.data
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 12px;
+    max-width: var(--content-width);
   }
 
   .more .title {
@@ -93,5 +96,15 @@ const { title, description, published, updated, look } = post.data
     font-size: 20px;
     font-weight: 500;
     letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 960px) {
+    .section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .section-label {
+      padding-top: 0;
+    }
   }
 </style>

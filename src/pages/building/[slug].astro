@@ -6,6 +6,7 @@ import Article from '../../components/Article.astro'
 import Icon from '../../components/Icon.astro'
 import JsonLd from '../../components/JsonLd.astro'
 import Lightbox from '../../components/Lightbox.astro'
+import Signals from '../../components/Signals.astro'
 import Base from '../../layouts/Base.astro'
 import { formatDate, getPosts, readingMinutes } from '../../lib/posts'
 import {
@@ -63,7 +64,7 @@ const writeUp = await getWriteUp(product)
 const rendered = writeUp ? await render(writeUp) : undefined
 ---
 
-<Base title={name} description={description}>
+<Base title={name} description={description} codeFont={Boolean(writeUp)}>
   {install.length > 0 && <JsonLd slot="head" data={productData(product)} />}
   <article class="container">
     <header class="page-head product-head">
@@ -212,6 +213,7 @@ const rendered = writeUp ? await render(writeUp) : undefined
         </div>
       )
     }
+    <Signals postKey={`building/${product.id}`} headings={rendered?.headings ?? []} />
     {
       story && (
         <section class="section" aria-labelledby="story-title">
@@ -245,7 +247,11 @@ const rendered = writeUp ? await render(writeUp) : undefined
                 style={`--mark:url(/building/${neighbour.id}/mark.svg)`}
               >
                 <span class="meta muted">{label}</span>
-                <Icon name="arrow-right" size={16} class:list={['panel-arrow', { back }]} />
+                <Icon
+                  name="arrow-right"
+                  size={16}
+                  class:list={['panel-arrow', { 'is-prev': back }]}
+                />
                 <span class="neighbour-name">{neighbour.data.name}</span>
                 <span class="muted">{neighbour.data.description}</span>
               </a>
@@ -415,13 +421,14 @@ const rendered = writeUp ? await render(writeUp) : undefined
 
   .facts-row dt {
     color: var(--muted);
-    font-family: var(--font-mono);
     font-size: var(--step-meta);
+    font-weight: 500;
   }
 
   .facts-row dd {
-    margin: 8px 0 0;
-    font-size: 17px;
+    margin: 6px 0 0;
+    font-size: var(--step-card);
+    font-variant-numeric: tabular-nums;
   }
 
   /* The first picture across the row, the rest at one size in a row under it: four across, two on
@@ -484,8 +491,23 @@ const rendered = writeUp ? await render(writeUp) : undefined
   /* The products either side, with their marks in the corner like the Building cards. */
   .neighbours {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 16px;
+    max-width: var(--content-width);
+  }
+
+  .story {
+    max-width: var(--content-width);
+  }
+
+  @media (max-width: 960px) {
+    article > .section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    article > .section > .section-label {
+      padding-top: 0;
+    }
   }
 
   .neighbour,
@@ -500,7 +522,7 @@ const rendered = writeUp ? await render(writeUp) : undefined
     margin-bottom: 14px;
   }
 
-  .neighbour :global(.back) {
+  .neighbour :global(.is-prev) {
     rotate: 180deg;
   }
 

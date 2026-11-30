@@ -45,11 +45,14 @@ const en = {
   language: 'Language',
   theme: { idle: 'Switch theme', dark: 'Switch to dark theme', light: 'Switch to light theme' },
   footer: {
-    email: 'Email',
+    reach: 'Get in touch',
+    pages: 'Pages',
+    elsewhere: 'Elsewhere',
+    rss: 'RSS feed',
     built: 'Built',
     from: 'from',
-    measured: 'Every number here is measured at build time or computed in your browser.',
     source: 'Source',
+    privacy: 'Privacy',
   },
   intro:
     "I build software and care about how it's made. Developer in Latvia, writing code since I was ten and for a living for five years. Here's what's true right now.",
@@ -136,11 +139,14 @@ const lv: typeof en = {
     light: 'Pārslēgt uz gaišo motīvu',
   },
   footer: {
-    email: 'E-pasts',
+    reach: 'Saziņa',
+    pages: 'Sadaļas',
+    elsewhere: 'Citur',
+    rss: 'RSS plūsma',
     built: 'Būvēts',
     from: 'no',
-    measured: 'Katrs skaitlis šeit ir izmērīts būvēšanas laikā vai aprēķināts jūsu pārlūkā.',
     source: 'Pirmkods',
+    privacy: 'Privātums',
   },
   intro:
     'Es veidoju programmatūru, un man rūp, kā tā top. Kodu rakstu kopš desmit gadu vecuma, profesionāli piecus gadus. Lūk, kas notiek šobrīd.',

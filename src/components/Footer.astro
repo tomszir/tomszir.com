@@ -1,62 +1,214 @@
 ---
-import { langOf, t } from '../i18n'
+import { langOf, localePath, t } from '../i18n'
 import { site } from '../site'
-import Icon from './Icon.astro'
 
-const { footer } = t(langOf(Astro.url.pathname))
+const lang = langOf(Astro.url.pathname)
+const text = t(lang)
+const { footer } = text
+const pages = (['building', 'writing', 'cv', 'contact'] as const).map((page) => ({
+  href: localePath(lang, `/${page}`),
+  label: text.nav[page],
+}))
 ---
 
-<footer class="container no-print">
-  <div class="links">
-    <a class="button" href={`mailto:${site.email}`}><Icon name="mail" />{footer.email}</a>
-    <a class="button" href={site.github}><Icon name="github" />GitHub</a>
-    <a class="button" href="/rss.xml"><Icon name="rss" />RSS</a>
-  </div>
-  <div class="build meta muted">
-    <p>
-      {footer.built} <data data-build="date" value="">–</data> {footer.from} <a
-        class="link"
-        href={`${site.source}/commits/main`}
-        data-build-link="commit"><data data-build="commit" value="">–</data></a
-      > · <data data-build="page-kb" value="">–</data> KB
-    </p>
-    <p>
-      {footer.measured}{' '}
-      <a class="link" href={site.source}>{footer.source}</a>
-    </p>
+<footer class="site-footer container no-print">
+  <div class="footer-rail">
+    <div class="footer-identity">
+      <a class="footer-brand" href={localePath(lang, '/')}>
+        <span class="footer-mark" aria-hidden="true"></span>{site.name}
+      </a>
+      <p class="meta muted">{`${site.role[lang]} · ${site.place[lang]}`}</p>
+      {
+        site.availability.open && (
+          <a class="link footer-open meta" href={localePath(lang, '/cv')}>
+            {text.availability.open}
+          </a>
+        )
+      }
+    </div>
+
+    <div class="footer-main">
+      <div class="footer-cols">
+        <div class="footer-col footer-reach">
+          <span class="footer-head">{footer.reach}</span>
+          <a class="link footer-mail" href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+
+        <nav class="footer-col" aria-label={footer.pages}>
+          <span class="footer-head">{footer.pages}</span>
+          <ul class="footer-list">
+            {
+              pages.map((page) => (
+                <li>
+                  <a href={page.href}>{page.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="footer-col">
+          <span class="footer-head">{footer.elsewhere}</span>
+          <ul class="footer-list">
+            <li><a href={site.github}>GitHub</a></li>
+            <li><a href="/rss.xml">{footer.rss}</a></li>
+            <li><a href={site.source}>{footer.source}</a></li>
+            <li><a href="/privacy">{footer.privacy}</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-colophon meta muted">
+        <p>
+          {footer.built} <data data-build="date" value="">–</data> {footer.from}{' '}
+          <a class="link" href={`${site.source}/commits/main`} data-build-link="commit"
+            ><data data-build="commit" value="">–</data></a
+          >{' · '}<data data-build="page-kb" value="">–</data>{' KB'}
+        </p>
+        <span>{site.timeZone}</span>
+      </div>
+    </div>
   </div>
 </footer>
 
-<style>
-  footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
+<style is:global>
+  .site-footer {
     margin-top: var(--section-gap);
-    padding-block: 32px 48px;
   }
 
-  .links {
-    display: flex;
-    flex-wrap: wrap;
+  .site-footer .footer-rail {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 32px 48px;
+    padding-block: 48px 56px;
+    border-top: 1px solid color-mix(in srgb, var(--fg) 8%, transparent);
+  }
+
+  .site-footer .footer-identity {
+    display: grid;
+    align-content: start;
     gap: 8px;
   }
 
-  .build {
-    display: grid;
-    gap: 2px;
-    text-align: right;
+  .site-footer .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
-  data {
+  .site-footer .footer-mark {
+    width: 9px;
+    height: 9px;
+    background: var(--accent);
+    flex: none;
+  }
+
+  .site-footer .footer-open {
+    justify-self: start;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+  .site-footer .footer-main {
+    display: grid;
+    gap: 32px;
+  }
+
+  .site-footer .footer-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(120px, 0.8fr));
+    gap: 28px 32px;
+    align-items: start;
+  }
+
+  .site-footer .footer-col {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+
+  .site-footer .footer-head {
+    font-size: var(--step-meta);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .site-footer .footer-mail {
+    justify-self: start;
+    font-size: var(--step-card);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .site-footer .footer-list {
+    display: grid;
+    gap: 6px;
+  }
+
+  .site-footer .footer-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-block: 2px;
+    font-size: var(--step-ui);
+    color: var(--muted);
+    transition: color 0.2s ease;
+  }
+
+  .site-footer .footer-list a:hover,
+  .site-footer .footer-list a:focus-visible {
     color: var(--fg);
   }
 
-  @media (max-width: 700px) {
-    .build {
-      text-align: left;
+  .site-footer .footer-list a[href^='http']::after {
+    content: '';
+    display: inline-block;
+    width: 0.72em;
+    height: 0.72em;
+    background: currentColor;
+    opacity: 0.65;
+    mask: url('../icons/arrow-up-right.svg') center / contain no-repeat;
+    transition:
+      transform 0.25s var(--ease),
+      opacity 0.2s ease;
+  }
+
+  .site-footer .footer-list a[href^='http']:hover::after {
+    opacity: 1;
+    transform: translate(2px, -2px);
+  }
+
+  .site-footer .footer-colophon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-top: 20px;
+    border-top: 1px solid color-mix(in srgb, var(--fg) 6%, transparent);
+  }
+
+  .site-footer data {
+    color: var(--fg);
+  }
+
+  @media (max-width: 800px) {
+    .site-footer .footer-rail {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 40px 48px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .site-footer .footer-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .site-footer .footer-reach {
+      grid-column: 1 / -1;
     }
   }
 </style>

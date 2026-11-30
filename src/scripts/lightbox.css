@@ -188,8 +188,9 @@ html[data-viewer-open] {
   height: auto;
   padding: 6px 12px;
   translate: -50% 0;
-  font-family: var(--font-mono);
   font-size: var(--step-meta);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   cursor: default;
 }
 

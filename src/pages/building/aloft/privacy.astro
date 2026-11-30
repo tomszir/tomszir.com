@@ -10,7 +10,7 @@ if (!policy) throw new Error('Aloft privacy policy not loaded')
 const { Content, headings } = await render(policy)
 ---
 
-<Base title={aloftPrivacy.title} description={aloftPrivacy.description}>
+<Base title={aloftPrivacy.title} description={aloftPrivacy.description} codeFont>
   <article class="container">
     <header class="page-head">
       <a class="back" href="/building/aloft">Aloft</a>

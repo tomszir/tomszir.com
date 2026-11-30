@@ -6,7 +6,7 @@
   --panel: #eeeeea;
   --raised: #e5e5e0;
   --fg: #121212;
-  --muted: #5f5f5b;
+  --muted: #565652;
   --line: #c9c9c4;
   --accent: #e8480c;
 
@@ -14,7 +14,9 @@
   --step-title: clamp(40px, 6vw, 72px);
   --step-lede: clamp(18px, 2vw, 22px);
   --step-body: 18px;
-  --step-meta: 12.5px;
+  --step-card: 16.5px;
+  --step-ui: 15px;
+  --step-meta: 14px;
 
   --radius-panel: 16px;
   --radius-row: 10px;
@@ -24,6 +26,7 @@
   --gutter: clamp(16px, 4vw, 48px);
   --section-gap: 112px;
   --measure: 66ch;
+  --content-width: var(--measure);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -34,7 +37,7 @@
   --panel: #141413;
   --raised: #1b1b19;
   --fg: #e9e8e3;
-  --muted: #8f8e88;
+  --muted: #9a9992;
   --line: #3a3a37;
   --accent: #ff6b35;
 }
@@ -47,7 +50,7 @@
     --panel: #141413;
     --raised: #1b1b19;
     --fg: #e9e8e3;
-    --muted: #8f8e88;
+    --muted: #9a9992;
     --line: #3a3a37;
     --accent: #ff6b35;
   }

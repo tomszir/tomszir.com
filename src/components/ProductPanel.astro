@@ -56,7 +56,8 @@ const { description, role, status } = productText(product, lang)
 
   .description {
     max-width: 48ch;
-    font-size: 16px;
+    font-size: var(--step-card);
+    line-height: 1.5;
     color: var(--muted);
   }
 
@@ -64,13 +65,13 @@ const { description, role, status } = productText(product, lang)
      line up whatever their descriptions. */
   .facts {
     display: grid;
-    gap: 2px;
+    gap: 3px;
     margin-top: auto;
   }
 
   .facts div {
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
     align-items: baseline;
     gap: 12px;
   }
@@ -79,11 +80,8 @@ const { description, role, status } = productText(product, lang)
     color: var(--muted);
   }
 
-  /* Values are words, not data: the sans face, which also fits a longer role on one line. */
   dd {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    letter-spacing: 0;
+    font-size: var(--step-meta);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;

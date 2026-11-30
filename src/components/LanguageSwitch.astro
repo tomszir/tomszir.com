@@ -15,7 +15,6 @@ const current = options.find((option) => option.lang === lang) ?? options[0]
 
 <details class="language" data-language>
   <summary class="button" aria-label={`${t(lang).language}: ${current.name}`}>
-    <Icon name="globe" />
     <span class="code">{current.code}</span>
     <Icon name="chevron-down" size={14} class="chevron" />
   </summary>
@@ -60,8 +59,8 @@ const current = options.find((option) => option.lang === lang) ?? options[0]
   }
 
   summary {
-    gap: 8px;
-    padding: 0 12px;
+    gap: 5px;
+    padding: 0 10px;
     list-style: none;
   }
 
@@ -70,9 +69,9 @@ const current = options.find((option) => option.lang === lang) ?? options[0]
   }
 
   .code {
-    font-family: var(--font-mono);
-    font-size: var(--step-meta);
-    font-weight: 500;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   .chevron {
