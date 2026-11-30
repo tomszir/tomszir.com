@@ -68,7 +68,15 @@ export async function getCards(): Promise<Card[]> {
     label: 'Building · Aloft',
     ...aloftPrivacy,
   }
-  return [...pages, ...posts, ...products, privacy]
+  const sitePrivacy = {
+    path: 'privacy',
+    lang: 'en' as const,
+    label: site.name,
+    title: 'Privacy policy',
+    description:
+      'What tomszir.com measures, what signals and notes store, and how language-model moderation works.',
+  }
+  return [...pages, ...posts, ...products, privacy, sitePrivacy]
 }
 
 // The build runs from the repository root; bundling moves this module, so paths start there.

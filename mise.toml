@@ -21,3 +21,11 @@ run = "node scripts/pigeonhtml-examples.mjs"
 [tasks."pigeonhtml:check"]
 description = "Fail if the PigeonHTML post's examples are out of date with the Pigeon checkout"
 run = "node scripts/pigeonhtml-examples.mjs --check"
+
+[tasks.stats]
+description = "Query private analytics and signal totals from D1 (pass `-- --local` for local D1)"
+run = "node scripts/stats.mjs"
+
+[tasks.mod]
+description = "List, approve, hold, or delete field notes in D1"
+run = "node scripts/mod.mjs"
