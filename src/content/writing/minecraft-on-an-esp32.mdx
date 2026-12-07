@@ -1,0 +1,248 @@
+---
+title: Running a Minecraft Beta 1.7.3 server on a bare ESP32
+description: Messing around with an ESP32 and 320 KB of RAM to see how much of Minecraft Beta 1.7.3 survival I could actually fit on it.
+published: 2026-12-07
+---
+
+import { Image } from 'astro:assets'
+import Compare from '../../components/write-up/Compare.astro'
+import Decision from '../../components/write-up/Decision.astro'
+import Diagram from '../../components/write-up/Diagram.astro'
+import Note from '../../components/write-up/Note.astro'
+
+import boardPhoto from '../../assets/writing/minecraft-on-an-esp32/board-photo.png'
+import seed404Vanilla from '../../assets/writing/minecraft-on-an-esp32/404-vanilla.png'
+import seed404Esp32 from '../../assets/writing/minecraft-on-an-esp32/404-esp32.png'
+import gargamelVanilla from '../../assets/writing/minecraft-on-an-esp32/gargamel-vanilla.png'
+import gargamelEsp32 from '../../assets/writing/minecraft-on-an-esp32/gargamel-esp32.png'
+import glacierVanilla from '../../assets/writing/minecraft-on-an-esp32/glacier-vanilla.png'
+import glacierEsp32 from '../../assets/writing/minecraft-on-an-esp32/glacier-esp32.png'
+
+import oledStats from '../../assets/writing/minecraft-on-an-esp32/oled/stats.png'
+import oledPlayers from '../../assets/writing/minecraft-on-an-esp32/oled/players.png'
+import oledWorld from '../../assets/writing/minecraft-on-an-esp32/oled/world.png'
+import oledMap from '../../assets/writing/minecraft-on-an-esp32/oled/map.png'
+import oledGraphs from '../../assets/writing/minecraft-on-an-esp32/oled/graphs.png'
+import oledEvents from '../../assets/writing/minecraft-on-an-esp32/oled/events.png'
+import oledHardware from '../../assets/writing/minecraft-on-an-esp32/oled/hardware.png'
+import oledConnect from '../../assets/writing/minecraft-on-an-esp32/oled/connect.png'
+
+I started messing around with an ESP32 to see how much of a real Minecraft Beta 1.7.3 survival server I could fit on a microcontroller with 320 KB of RAM and no external memory. One thing led to another, and now up to four people can join it from an unmodified Beta 1.7.3 Java client, play full survival, build redstone contraptions and go to the Nether.
+
+<Note>
+  Heavily work in progress. Some jankiness is still very visible if you poke at it, and I am still
+  working through optimization passes and missing bits like in-game maps. Still, it works (mostly).
+  The code is not public for now.
+</Note>
+
+## The setup
+
+Everything runs on an ordinary ESP32 DevKit (`ESP32-D0WD-V3`): two 240 MHz cores, 320 KB of DRAM, 4 MB of flash and zero PSRAM. Once Wi-Fi and TCP take their share, roughly 198 KB of heap is left for the entire game. The flash holds the firmware in 1.5 MB and leaves 2.4 MB for saved worlds.
+
+I wired a tiny 128×64 two-colour OLED screen and a push button onto a breadboard so I could watch what the server is doing without keeping a serial monitor open.
+
+<Image
+  src={boardPhoto}
+  alt="The ESP32 DevKit on a breadboard wired to a white push button and a two-colour SSD1306 OLED status display."
+/>
+
+### The OLED views
+
+The screen runs on the second core and only redraws between chunk builds, sending only the rows that changed. The top 16 pixel rows are yellow for the header; the rest are blue. A short press on the white button cycles through eight views, and a bouncing clock takes over when nobody is online. Here is what all eight screens look like, rendered straight from the firmware's drawing code:
+
+<div class="oled-grid">
+  <figure class="oled-card">
+    <Image class="pixels" src={oledStats} format="png" alt="OLED Stats view showing IP address, online players, RAM and flash bars, tick speed, uptime and latest event." />
+    <figcaption class="meta muted">Stats: players, RAM, flash, tick speed and latest event</figcaption>
+  </figure>
+  <figure class="oled-card">
+    <Image class="pixels" src={oledPlayers} format="png" alt="OLED Players view showing two online players with hearts, health, coordinates and facing compasses." />
+    <figcaption class="meta muted">Players: hearts, coordinates and facing compass</figcaption>
+  </figure>
+  <figure class="oled-card">
+    <Image class="pixels" src={oledWorld} format="png" alt="OLED World view showing the sun moving across a sky arc, clear weather and mob counts." />
+    <figcaption class="meta muted">World: sun/moon arc, weather and mob counts</figcaption>
+  </figure>
+  <figure class="oled-card">
+    <Image class="pixels" src={oledMap} format="png" alt="OLED Map view showing loaded player areas, edited chunks, spawn marker and player positions." />
+    <figcaption class="meta muted">Map: live chunk radar, loaded areas and unsaved edits</figcaption>
+  </figure>
+  <figure class="oled-card">
+    <Image class="pixels" src={oledGraphs} format="png" alt="OLED Graphs view with four two-minute sparklines for tick time, free RAM, network traffic and chunk rate." />
+    <figcaption class="meta muted">Graphs: 2-minute tick, free RAM, network and chunk history</figcaption>
+  </figure>
+  <figure class="oled-card">
+    <Image class="pixels" src={oledEvents} format="png" alt="OLED Events view listing recent joins, chats and deaths." />
+    <figcaption class="meta muted">Events: joins, leaves, deaths and chat since boot</figcaption>
+  </figure>
+  <figure class="oled-card">
+    <Image class="pixels" src={oledHardware} format="png" alt="OLED Hardware view showing Wi-Fi signal, crash count, flash erases, stack peak and chunks sent." />
+    <figcaption class="meta muted">Hardware: Wi-Fi signal, flash erases and stack peak</figcaption>
+  </figure>
+  <figure class="oled-card">
+    <Image class="pixels" src={oledConnect} format="png" alt="OLED Connect view showing the server IP and port for Direct Connect." />
+    <figcaption class="meta muted">Connect: IP and port for Direct Connect</figcaption>
+  </figure>
+</div>
+
+## 98% Beta 1.7.3 world generation
+
+Most microcontroller Minecraft servers skip real worldgen and serve a flat plane or simple rolling hills. I wanted real Beta 1.7.3 terrain so famous seeds still produce the overhangs, floating islands, beaches and caves people remember.
+
+Drag the sliders below to compare vanilla Minecraft Beta 1.7.3 against the world generated by my ESP32 server on three classic seeds (`Glacier`, `404` and `gargamel`). Across those regions, the terrain shape matches vanilla by ~98%.
+
+<Compare
+  before={glacierVanilla}
+  after={glacierEsp32}
+  beforeAlt="Vanilla Minecraft Beta 1.7.3 world generation on seed Glacier showing cliffs and a floating island."
+  afterAlt="ESP32 Minecraft server world generation on seed Glacier showing the same cliffs and floating island."
+  meta='seed "Glacier" · 98.1% terrain match'
+  caption="Glacier: the cliffs, overhangs and floating island line up block for block, with only trees and cacti shifting."
+/>
+
+<Compare
+  before={seed404Vanilla}
+  after={seed404Esp32}
+  beforeAlt="Vanilla Minecraft Beta 1.7.3 world generation on seed 404 showing the gravel pit and bay."
+  afterAlt="ESP32 Minecraft server world generation on seed 404 showing the same gravel pit and bay."
+  meta='seed "404" · 98.2% terrain match'
+  caption="404: the famous gravel patch, sand bay and hills behind it."
+/>
+
+<Compare
+  before={gargamelVanilla}
+  after={gargamelEsp32}
+  beforeAlt="Vanilla Minecraft Beta 1.7.3 world generation on seed gargamel showing the steep cliff valley."
+  afterAlt="ESP32 Minecraft server world generation on seed gargamel showing the same cliff valley."
+  meta='seed "gargamel" · 97.8% terrain match'
+  caption="gargamel: the steep valley walls and cliff ledges around spawn."
+/>
+
+The trick to running vanilla's 3D Perlin noise on an ESP32 is mixing precisions. The chip has hardware single-precision floats (`f32`) but emulates double-precision (`f64`) in software, which makes pure `f64` terrain take ~150 ms per chunk. Splitting the world coordinates in `f64` and running the inner noise loops in hardware `f32` brings it down to ~10–15 ms on one core with the same cliffs, biomes and worm caves.
+
+<Decision
+  chosen="Stateless feature grids (~98% parity)"
+  instead="Vanilla's sequential 2×2 chunk decoration"
+>
+  Vanilla places lakes, trees, ores and flowers in one strict sequence across four chunks at once,
+  so an early lake can wipe out grass where a tree would have grown. Reproducing that without
+  storing untouched chunks on flash would mean generating four chunks for every one you send,
+  roughly 4× the CPU and RAM. Stateless feature grids keep every mountain, biome, coastline and
+  cave identical while placing vanilla tree shapes, ores, lakes and dungeons in a single pass.
+</Decision>
+
+## What works so far
+
+Almost all of Beta 1.7.3 survival runs on the board (`43/47` protocol packets). Point a Beta 1.7.3 client at the IP on the OLED and you can play normally:
+
+<figure class="clip">
+  <video
+    src="/writing/minecraft-on-an-esp32/demo.mp4"
+    poster="/writing/minecraft-on-an-esp32/demo-poster.jpg"
+    width="1080"
+    height="588"
+    autoplay
+    loop
+    muted
+    playsinline
+    controls
+    preload="metadata"
+  >
+    A clip of a powered-rail minecart loop, a large TNT chain explosion flooding into the bay, and a live /tps readout on the ESP32.
+  </video>
+  <figcaption class="meta muted">
+    Captured live on the ESP32: powered rails, minecart, TNT chain, water flood, then /tps (19.9 TPS, 52/192 KB heap free).
+  </figcaption>
+</figure>
+
+- **Survival:** Tool-speed digging, 2×2 and 3×3 crafting, chests, signs, note blocks, jukeboxes, paintings, beds, weather and lightning, water and lava flow, fire spread, farming, and furnaces that catch up in constant time when you leave and come back.
+- **Redstone and rails:** Wires, torches with burnout, repeaters, levers, buttons, pressure plates, doors, trapdoors, dispensers, TNT chains, powered and detector rails, boats, minecarts and animated sticky and regular pistons.
+- **All 14 Beta mobs:** Zombies, Skeletons, Spiders (with wall climbing and Spider Jockeys), Creepers, Slimes, Pigs, Sheep, Cows, Chickens, Squids, tameable Wolves, Zombie Pigmen and Ghasts whose fireballs you can punch back.
+- **The Nether:** Working obsidian portals with 1:8 scaling, portal linking and Beta 1.7.3 Nether terrain. Whenever a dimension has nobody in it, the server frees its noise tables (~26 KB for the Overworld, ~13 KB for the Nether) to keep RAM open.
+- **Flash saves:** Instead of storing full chunks, only player edits hit the 2.4 MB flash partition as tiny compressed deltas. The same world file even boots on a desktop build unchanged.
+
+<figure class="clip">
+  <video
+    src="/writing/minecraft-on-an-esp32/nether.mp4"
+    poster="/writing/minecraft-on-an-esp32/nether-poster.jpg"
+    width="1080"
+    height="588"
+    autoplay
+    loop
+    muted
+    playsinline
+    controls
+    preload="metadata"
+  >
+    A clip walking through a pressure-plate piston door into a Nether portal and arriving in the Nether on the ESP32.
+  </video>
+  <figcaption class="meta muted">
+    Sticky piston door wired to stone pressure plates, straight into the Nether on the ESP32.
+  </figcaption>
+</figure>
+
+## How it fits in 320 KB
+
+The biggest rule I stuck to is keeping every heap allocation small (at most 2 KB) so RAM never fragments, and keeping heavy chunk work off the core that ticks the game 20 times a second.
+
+<Diagram
+  caption="How the two ESP32 cores split the game loop, chunk builds, saves and the OLED."
+  width={80}
+  height={14}
+  groups={[
+    { label: 'Core 0 (game loop)', x: 20, y: 1, w: 24, h: 12 },
+    { label: 'Core 1 (chunk worker)', x: 56, y: 1, w: 24, h: 12 },
+  ]}
+  nodes={[
+    { id: 'clients', label: 'Beta 1.7.3', sub: 'up to 4', kind: 'actor', x: 0, y: 3, w: 14 },
+    { id: 'sim', label: 'Ticks + Net', sub: '20 Hz', x: 23, y: 3, w: 18 },
+    { id: 'flash', label: 'Flash Store', sub: '2.4 MB world', x: 23, y: 8, w: 18 },
+    { id: 'encode', label: 'Chunk Worker', sub: '32 KB canvas', x: 59, y: 3, w: 18 },
+    { id: 'oled', label: 'OLED Screen', sub: 'I2C', x: 59, y: 8, w: 18 },
+  ]}
+  edges={[
+    { step: 1, path: [[14, 4], [22, 4]], both: true, label: 'Wi-Fi', at: [15, 3] },
+    { step: 2, path: [[41, 3], [58, 3]], label: 'chunk req', at: [45, 2] },
+    { step: 3, path: [[58, 5], [41, 5]], label: '~2.9 KB zlib', at: [44, 6] },
+    { step: 4, path: [[32, 6], [32, 7]], both: true, label: 'edits', at: [24, 6] },
+    { step: 5, path: [[68, 6], [68, 7]], dashed: true, label: 'snapshot', at: [58, 6] },
+  ]}
+  steps={[
+    { title: 'Game loop and networking', text: 'Core 0 talks to up to four players over Wi-Fi and runs the 20 Hz survival simulation, mobs, physics and redstone.', nodes: ['clients', 'sim'] },
+    { title: 'Chunk queue', text: 'Missing chunks go to Core 1, prioritizing spawn and deduplicating requests when two players walk into the same area.', nodes: ['sim', 'encode'] },
+    { title: 'One reusable canvas', text: 'Core 1 builds one chunk at a time in a shared 32 KB buffer, lights it in place, and compresses it down to ~2.9 KB.', nodes: ['encode', 'sim'] },
+    { title: 'Save only diffs', text: 'Unmodified terrain is never saved. Only player edits are written to the 2.4 MB flash partition.', nodes: ['sim', 'flash'] },
+    { title: 'OLED between builds', text: 'Core 1 updates the OLED only between chunks so screen refreshes never stall the game.', nodes: ['encode', 'oled'] },
+  ]}
+/>
+
+I kept a small benchmark suite running after every pass to track chunk size, edit memory and flash speed. Compressing chunks tighter and storing edits as 3D bounding-box deltas instead of raw block lists made the biggest difference:
+
+| Metric | Early baseline | Current |
+| --- | --- | --- |
+| Clean chunk sent over Wi-Fi | 7.3 KB | 2.9 KB |
+| Dug-out quarry in RAM | 65.6 KB | 1.1 KB |
+| Dug-out quarry on flash | 1,284 B | 11 B |
+| Flash store read / write (500 ops) | 0.44 ms | 0.22 ms |
+
+## Compared to other ESP32 servers
+
+A few other people have built Minecraft servers for ESP32 boards, each making different trade-offs around chip memory, protocol version and how much of the game they implement:
+
+| Project | Target | Worldgen | Scope |
+| --- | --- | --- | --- |
+| **This build** (Rust) | Bare ESP32, 320 KB RAM, Beta 1.7.3 | ~98% vanilla 3D terrain, caves, Nether | Full survival: 14 mobs, redstone, pistons, flash saves |
+| [bareiron](https://github.com/p2r3/bareiron) (C) | ESP32 / S3, Java 1.21.x | Simplified heightmap | Lightweight survival and block edits |
+| [macerun](https://github.com/4ngel2769/macerun) (C) | ESP32-S3 (8 MB PSRAM), 1.16.5 | Custom lightweight terrain | Block edits, 2×2 crafting, chat, flash saves |
+| [MicroCraft-ESP32](https://github.com/bayeggex/MicroCraft-ESP32) (C++) | ESP32-C3, 1.8.x | 1-block skyblock in RAM | Minimal socket server |
+
+Picking Beta 1.7.3 is what makes full survival fit in 320 KB without PSRAM. The old protocol has fixed-size chunks, no encryption handshake and only 47 packet types, leaving enough headroom for real 3D terrain, mobs, redstone and the Nether.
+
+## What's left
+
+It is still rough around the edges and heavily work in progress, with plenty of small janky moments still visible in normal play. The main things on my list:
+
+- **More optimization and polish:** Smoothing out CPU and RAM headroom when four players explore and stream chunks at once, and cleaning up the remaining gameplay jank.
+- **In-game maps:** Not implemented yet.
+
+A few things are skipped on purpose: online Mojang auth (Beta 1.7.3's auth servers are long gone), entity-vs-entity soft pushing, and full A* mob pathfinding, which keeps server ticks well under 5 ms on the chip.
