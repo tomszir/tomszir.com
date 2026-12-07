@@ -1,0 +1,90 @@
+---
+import { Picture } from 'astro:assets'
+/**
+ * Before/after image comparison block for write-ups. Without JavaScript (and in RSS) both images
+ * sit side-by-side with their labels. With `/compare.js` (src/scripts/compare.ts) they stack into
+ * a draggable and keyboard-accessible wipe slider. Styled in prose.css so MDX pages need no extra
+ * Content-Security-Policy style hash.
+ */
+import type { ImageMetadata } from 'astro'
+import chevronLeft from '../../icons/chevron-left.svg?raw'
+import chevronRight from '../../icons/chevron-right.svg?raw'
+
+interface Props {
+  before: ImageMetadata
+  after: ImageMetadata
+  beforeLabel?: string
+  afterLabel?: string
+  beforeAlt: string
+  afterAlt: string
+  caption: string
+  meta?: string
+  initial?: number
+}
+
+const {
+  before,
+  after,
+  beforeLabel = 'Vanilla Beta 1.7.3',
+  afterLabel = 'ESP32',
+  beforeAlt,
+  afterAlt,
+  caption,
+  meta,
+  initial = 50,
+} = Astro.props
+
+const icon = (svg: string) =>
+  svg.replace('<svg ', '<svg width="14" height="14" aria-hidden="true" ')
+const start = Math.min(100, Math.max(0, Math.round(initial)))
+---
+
+<figure class="compare" data-compare={start}>
+  <div class="compare-stage" data-stage>
+    <div class="compare-side compare-after">
+      <Picture
+        src={after}
+        formats={['avif', 'webp']}
+        widths={[640, 1280]}
+        sizes="(max-width: 760px) 100vw, 820px"
+        alt={afterAlt}
+        draggable="false"
+      />
+      <span class="compare-tag compare-tag-after meta">{afterLabel}</span>
+    </div>
+    <div class="compare-side compare-before">
+      <Picture
+        src={before}
+        formats={['avif', 'webp']}
+        widths={[640, 1280]}
+        sizes="(max-width: 760px) 100vw, 820px"
+        alt={beforeAlt}
+        draggable="false"
+      />
+      <span class="compare-tag compare-tag-before meta">{beforeLabel}</span>
+    </div>
+    <div class="compare-divider" aria-hidden="true" hidden>
+      <span class="compare-grip">
+        <span set:html={icon(chevronLeft)} />
+        <span set:html={icon(chevronRight)} />
+      </span>
+    </div>
+    <button
+      type="button"
+      class="compare-handle"
+      role="slider"
+      aria-label={`Compare ${beforeLabel} and ${afterLabel}`}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow={start}
+      aria-valuetext={`${start}% ${beforeLabel}`}
+      data-handle
+      hidden
+    />
+  </div>
+  <figcaption class="compare-foot">
+    {meta && <span class="compare-meta meta">{meta}</span>}
+    <span class="meta muted">{caption}</span>
+  </figcaption>
+</figure>
+<script is:inline type="module" src="/compare.js"></script>

@@ -187,6 +187,13 @@ const sections = headings.filter((heading) => heading.depth === 2)
       })
     }
   }
+  // Autoplaying clips pause for readers who prefer reduced motion; controls stay available.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const video of document.querySelectorAll<HTMLVideoElement>('.prose video[autoplay]')) {
+      video.removeAttribute('autoplay')
+      video.pause()
+    }
+  }
 </script>
 
 <style>

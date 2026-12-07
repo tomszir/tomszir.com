@@ -44,7 +44,7 @@ function picturesIn(group: HTMLElement): Picture[] {
     }))
   }
   return [...group.querySelectorAll<HTMLImageElement>('.prose img')]
-    .filter((image) => !image.closest('.diagram, a'))
+    .filter((image) => !image.closest('.diagram, .compare, a'))
     .map((image) => ({
       trigger: image,
       src: () => image.currentSrc || image.src,
