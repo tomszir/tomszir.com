@@ -92,6 +92,7 @@ const CLIENT_NAMES = [
   /Patentu valde/i,
   /Patent Office/,
   /Tiesu administrācija/i,
+  /Vienotais notikumu reģistrs/i,
   /POLICE CLIENT/,
 ]
 
