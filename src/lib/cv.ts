@@ -52,6 +52,12 @@ export async function getCv(lang: Lang) {
           { label: text.availability.from, value: availability.from[lang] },
         ]
       : undefined,
+    availabilityLine: availability.open
+      ? {
+          label: text.availability.open,
+          value: `${availability.roles[lang]}; ${availability.where[lang]}; ${text.availability.from.toLowerCase()} ${availability.from[lang]}.`,
+        }
+      : undefined,
     skills: site.skills.map((skill) => ({ label: skill.label[lang], value: inLang(skill.value) })),
     jobs: site.experience.map((job) => ({
       company: job.company,
@@ -62,22 +68,26 @@ export async function getCv(lang: Lang) {
       clients: job.clients.map(client),
     })),
     building: [
-      // A product made at a job under Experience is described there already.
       ...(await getProducts())
-        .filter((product) => !site.experience.some((job) => job.company === product.data.with))
+        .filter((product) => product.data.cv)
         .map((product) => {
           const words = productText(product, lang)
+          const href = `/building/${product.id}`
           return {
             name: product.data.name,
-            href: `/building/${product.id}`,
+            href,
+            url: `${site.url.replace('https://', '')}${href}`,
             role: words.role,
+            stack: product.data.stack ?? '',
             description: words.description,
           }
         }),
       {
         name: site.thisSite.name,
         href: site.source,
+        url: site.source.replace('https://', ''),
         role: site.thisSite.role[lang],
+        stack: site.thisSite.stack,
         description: site.thisSite.description[lang],
       },
     ],

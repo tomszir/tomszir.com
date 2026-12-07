@@ -5,6 +5,7 @@ with: Independent
 role: Author
 status: In development
 stack: Go, Rust, WebAssembly, React
+cv: false
 icon: ../../assets/products/zvirb.svg
 order: 4
 lv:

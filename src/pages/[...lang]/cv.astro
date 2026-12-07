@@ -37,6 +37,14 @@ const content = await getCv(lang)
           ))
         }
       </ul>
+      {
+        content.availabilityLine && (
+          <p class="availability-line print-only">
+            <strong>{`${content.availabilityLine.label}: `}</strong>
+            {content.availabilityLine.value}
+          </p>
+        )
+      }
       <div class="actions no-print">
         {
           content.availability && (
@@ -57,7 +65,7 @@ const content = await getCv(lang)
 
     {
       content.availability && (
-        <section class="section first" aria-labelledby="availability">
+        <section class="section first no-print" aria-labelledby="availability">
           <h2 id="availability" class="section-label">
             {labels.label}
           </h2>
@@ -73,21 +81,10 @@ const content = await getCv(lang)
       )
     }
 
-    <section class:list={['section', { first: !content.availability }]} aria-labelledby="skills">
-      <h2 id="skills" class="section-label">{cv.skills}</h2>
-      <dl class="facts">
-        {
-          content.skills.map((skill) => (
-            <div class="fact">
-              <dt>{skill.label}</dt>
-              <dd>{skill.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </section>
-
-    <section class="section" aria-labelledby="experience">
+    <section
+      class:list={['section', { first: !content.availability }, 'print-first']}
+      aria-labelledby="experience"
+    >
       <h2 id="experience" class="section-label">{cv.experience}</h2>
       <ol class="jobs">
         {
@@ -122,16 +119,33 @@ const content = await getCv(lang)
       </ol>
     </section>
 
+    <section class="section" aria-labelledby="skills">
+      <h2 id="skills" class="section-label">{cv.skills}</h2>
+      <dl class="facts">
+        {
+          content.skills.map((skill) => (
+            <div class="fact">
+              <dt>{skill.label}</dt>
+              <dd>{skill.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
     <section class="section" aria-labelledby="building">
       <h2 id="building" class="section-label">{cv.building}</h2>
       <ul>
         {
           content.building.map((product) => (
             <li class="row">
-              <a class="row-title link" href={product.href}>
-                {product.name}
-              </a>
-              <span class="meta muted">{product.role}</span>
+              <span class="row-head">
+                <a class="row-title link" href={product.href}>
+                  {product.name}
+                </a>
+                <span class="print-only print-url">{` (${product.url})`}</span>
+              </span>
+              <span class="meta muted">{product.stack}</span>
               <span class="row-note">{product.description}</span>
             </li>
           ))
@@ -280,6 +294,14 @@ const content = await getCv(lang)
       display: inline;
     }
 
+    p.print-only {
+      display: block;
+    }
+
+    .print-url {
+      font-weight: 400;
+    }
+
     .page-head {
       gap: 4pt;
       padding-block: 0 8pt;
@@ -292,7 +314,8 @@ const content = await getCv(lang)
 
     .lede,
     .summary,
-    .contact {
+    .contact,
+    .availability-line {
       max-width: none;
       font-size: 10.5pt;
       color: #000000;
@@ -319,7 +342,8 @@ const content = await getCv(lang)
       padding-top: 8pt;
     }
 
-    .first {
+    .first,
+    .print-first {
       padding-top: 6pt;
     }
 

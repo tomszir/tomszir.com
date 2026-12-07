@@ -64,6 +64,8 @@ const building = defineCollection({
       role: z.string(),
       status: z.string(),
       stack: z.string().optional(),
+      /** Whether to list this product on the CV. */
+      cv: z.boolean().default(true),
       order: z.number(),
       /** The words of the card in Latvian, for the Latvian pages; the product page stays English. */
       lv: z.object({

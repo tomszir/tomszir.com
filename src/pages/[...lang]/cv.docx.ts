@@ -51,7 +51,7 @@ const bullet = (text: string) =>
 /** The CV as a Word file: the same content as the page, laid out for applicant tracking systems. */
 export const GET: APIRoute = async ({ url }) => {
   const lang = langOf(url.pathname)
-  const { cv, availability: labels } = t(lang)
+  const { cv } = t(lang)
   const content = await getCv(lang)
 
   const doc = new Document({
@@ -108,11 +108,16 @@ export const GET: APIRoute = async ({ url }) => {
             ]),
           }),
           new Paragraph({ spacing: { before: 120 }, children: [new TextRun(content.summary)] }),
-
-          ...(content.availability ? [heading(labels.label), ...facts(content.availability)] : []),
-
-          heading(cv.skills),
-          ...facts(content.skills),
+          ...(content.availabilityLine
+            ? [
+                new Paragraph({
+                  children: [
+                    new TextRun({ text: `${content.availabilityLine.label}: `, bold: true }),
+                    new TextRun(content.availabilityLine.value),
+                  ],
+                }),
+              ]
+            : []),
 
           heading(cv.experience),
           ...content.jobs.flatMap((job) => [
@@ -130,17 +135,21 @@ export const GET: APIRoute = async ({ url }) => {
             ]),
           ]),
 
+          heading(cv.skills),
+          ...facts(content.skills),
+
           heading(cv.building),
           ...content.building.flatMap((product) => [
             new Paragraph({
               spacing: { before: 120 },
               keepNext: true,
+              tabStops: [{ type: TabStopType.RIGHT, position: TEXT_WIDTH }],
               children: [
                 new ExternalHyperlink({
                   link: new URL(product.href, site.url).href,
                   children: [new TextRun({ text: product.name, bold: true, style: 'Hyperlink' })],
                 }),
-                new TextRun(`, ${product.role}`),
+                ...(product.stack ? [new TextRun({ children: [new Tab(), product.stack] })] : []),
               ],
             }),
             new Paragraph(product.description),
