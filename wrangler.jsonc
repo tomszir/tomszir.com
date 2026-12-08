@@ -1,31 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tomszir-com",
-  "main": "src/worker/index.ts",
   "compatibility_date": "2026-10-20",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
-    "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/api/*"]
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "tomszir-site",
-      "migrations_dir": "./migrations"
-    }
-  ],
-  "analytics_engine_datasets": [
-    {
-      "binding": "ANALYTICS",
-      "dataset": "tomszir_events"
-    }
-  ],
-  "vars": {
-    "GITHUB_CLIENT_ID": "Ov23lidSass8YfldWgew",
-    "OPENROUTER_MODEL": "openai/gpt-5-mini",
-    "TELEGRAM_CHAT_ID": "8864321182"
+    "html_handling": "drop-trailing-slash"
   },
   "routes": [{ "pattern": "tomszir.com", "custom_domain": true }]
 }

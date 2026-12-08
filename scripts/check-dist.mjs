@@ -2,10 +2,10 @@
 // /lv), a title, a description, one h1, a canonical URL without .html (that address redirects), a
 // Content-Security-Policy, share tags with a 1200 by 630 card that exists in dist/, and JSON-LD
 // that parses; translated pairs name each other with hreflang; the touch icon is 180 by 180; no
-// page loads a resource from another origin; both home pages'
-// HTML, CSS and JavaScript fit in 14 KB compressed, the first round trip of a new connection.
-// Fonts are counted separately. Placeholders ([LIKE THIS]) are reported as warnings until they're
-// filled.
+// page loads a resource from another origin, except the comments on posts and products; both home
+// pages' HTML, CSS and JavaScript fit in 14 KB compressed, the first round trip of a new
+// connection. Fonts are counted separately. Placeholders ([LIKE THIS]) are reported as warnings
+// until they're filled.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,6 +14,9 @@ import { pageBytes } from './stamp-build.mjs'
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url))
 const ORIGIN = 'https://tomszir.com'
+// The one script from another origin, only under a post or a product (src/components/Comments.astro).
+const COMMENTS_SCRIPT = 'https://embed.klakkit.dev/embed.js'
+const COMMENTS_PAGE = /^\/(writing|building)\/[^/]+\.html$/
 const HOME_BUDGET = 14 * 1024
 const RESOURCE_RELS = new Set(['stylesheet', 'preload', 'modulepreload', 'icon', 'manifest'])
 
@@ -168,6 +171,7 @@ for (const file of all.filter((path) => path.endsWith('.html'))) {
   }
 
   for (const url of resources(html)) {
+    if (url === COMMENTS_SCRIPT && COMMENTS_PAGE.test(page)) continue
     if (isForeign(url)) errors.push(`${page}: loads ${url} from another origin`)
   }
 

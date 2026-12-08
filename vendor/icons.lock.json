@@ -113,18 +113,6 @@
     {
       "name": "list-indent-increase",
       "source": "lucide"
-    },
-    {
-      "name": "message-square",
-      "source": "lucide"
-    },
-    {
-      "name": "send",
-      "source": "lucide"
-    },
-    {
-      "name": "corner-down-right",
-      "source": "lucide"
     }
   ]
 }

@@ -3,6 +3,7 @@ import { Font } from 'astro:assets'
 import Footer from '../components/Footer.astro'
 import Header from '../components/Header.astro'
 import { englishPath, langOf, localePath, t, translated } from '../i18n'
+import { COMMENTS_ORIGIN, COMMENTS_SCRIPT } from '../lib/comments'
 import { site } from '../site'
 import '../styles/global.css'
 
@@ -13,10 +14,23 @@ interface Props {
   article?: { published: Date; updated?: Date | undefined }
   /** Loads the monospace face on pages with prose or code blocks. */
   codeFont?: boolean
+  /** Lets the comments' script and frame through the page's Content-Security-Policy. */
+  comments?: boolean
 }
 
 const lang = langOf(Astro.url.pathname)
-const { title, description = site.description[lang], article, codeFont = false } = Astro.props
+const {
+  title,
+  description = site.description[lang],
+  article,
+  codeFont = false,
+  comments = false,
+} = Astro.props
+if (comments) {
+  Astro.csp?.insertScriptResource("'self'")
+  Astro.csp?.insertScriptResource(COMMENTS_SCRIPT)
+  Astro.csp?.insertDirective(`frame-src 'self' ${COMMENTS_ORIGIN}`)
+}
 const pageTitle = title ? `${title} · ${site.name}` : site.name
 // Pages are built as files (`/cv.html`) but served without the extension, and the .html
 // address redirects, so the canonical URL drops it.
@@ -103,7 +117,6 @@ const alternates = translated.includes(english)
     </main>
     <Footer />
     <script>
-      import '../scripts/analytics'
       import '../scripts/clock'
       import '../scripts/sun'
       import '../scripts/glide'

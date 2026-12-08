@@ -5,96 +5,64 @@ import Base from '../layouts/Base.astro'
 import { site } from '../site'
 
 const title = 'Privacy policy'
-const description =
-  'What tomszir.com measures, what signals and notes store, and how language-model moderation works.'
+const description = 'What tomszir.com keeps about you: nothing, unless you write a comment.'
 
 const headings: MarkdownHeading[] = [
-  { depth: 2, slug: 'overview', text: 'Overview & contact' },
-  { depth: 2, slug: 'statistics', text: 'Page statistics' },
-  { depth: 2, slug: 'signals', text: 'Signals' },
-  { depth: 2, slug: 'notes', text: 'Notes, replies & LLM moderation' },
-  { depth: 2, slug: 'github', text: 'Optional GitHub verification' },
-  { depth: 2, slug: 'rights', text: 'Removing or updating data' },
+  { depth: 2, slug: 'reading', text: 'If you read' },
+  { depth: 2, slug: 'comments', text: 'If you comment' },
+  { depth: 2, slug: 'rights', text: 'Getting a comment removed' },
 ]
 ---
 
-<Base title={title} description={description} codeFont>
+<Base title={title} description={description}>
   <article class="container">
     <header class="page-head">
       <a class="back" href="/">Home</a>
       <h1 class="page-title">{title}</h1>
       <p class="lede">{description}</p>
     </header>
-    <Article headings={headings} minutes={2}>
-      <h2 id="overview">Overview &amp; contact</h2>
+    <Article headings={headings} minutes={1}>
       <p>
         This site is run by {site.name} in Riga, Latvia (<a href={`mailto:${site.email}`}
           >{site.email}</a
-        >). Pages, fonts, and icons are served directly from <code>tomszir.com</code> on Cloudflare
-        Workers without third-party scripts, advertising networks, or tracking cookies.
-      </p>
-      <p>
-        Reading the site sets no cookies. Local browser storage is only used when you choose a
-        theme (<code>localStorage</code>) or save an in-progress note draft during GitHub
-        verification (<code>sessionStorage</code>).
+        >).
       </p>
 
-      <h2 id="statistics">Page statistics</h2>
+      <h2 id="reading">If you read</h2>
       <p>
-        When a page loads in JavaScript, a small same-origin request to <code>/api/event</code>{' '}
-        records aggregate usage: the page path, external referrer hostname, two-letter country code
-        from Cloudflare, device category (desktop, tablet, or mobile), and whether an article was
-        scrolled to the end or a product demo or install button was clicked.
+        There are no cookies, ads or visitor statistics. Your browser remembers the theme you
+        picked, and that it has shown you the opening animation.
       </p>
       <p>
-        These counts are stored as daily totals in Cloudflare D1 and Cloudflare Workers Analytics
-        Engine so I can see which posts and projects are read. Raw IP addresses, full browser
-        fingerprints, and visitor identifiers are not stored.
+        Cloudflare delivers the pages, and sees your IP address when it does. Under posts and
+        products, the comments load from <a href="https://klakkit.dev">Klakkit</a>, which I also
+        run.
       </p>
 
-      <h2 id="signals">Signals</h2>
+      <h2 id="comments">If you comment</h2>
       <p>
-        Sending a signal on a post or project computes a keyed <code>HMAC-SHA256</code> hash of
-        your IP address (solely to cap one address at five signals per page) and a rough distance
-        from Riga rounded to 10 km steps (or <code>0 km</code> within 25 km) from Cloudflare's edge
-        location headers. Your raw IP address and coordinates are discarded in memory and never
-        written to disk.
+        Klakkit keeps your name, your comment, your web address if you give one, when and where you
+        wrote it, and a record of how it was typed: how long it took, how often the text changed and
+        whether anything was pasted. It never records which keys you pressed. <a
+          href="https://klakkit.dev/privacy#readers">Klakkit’s privacy policy</a
+        > says what else it handles and who helps it.
+      </p>
+      <p>
+        An AI model checks each comment for spam, which means sending it your name and comment
+        through OpenRouter. Then I read the comment, and it’s public once I approve it.
       </p>
 
-      <h2 id="notes">Notes, replies &amp; LLM moderation</h2>
+      <h2 id="rights">Getting a comment removed</h2>
       <p>
-        When you submit a note or reply, the site stores the name, optional section link, text you
-        enter, and—when verified with GitHub—an optional website address, alongside the rounded
-        distance from Riga and a daily-rotating <code>HMAC-SHA256</code> hash of your IP address
-        used for rate-limiting and duplicate prevention.
+        I keep comments until they’re deleted. To see, correct or delete yours, email <a
+          href={`mailto:${site.email}`}>{site.email}</a
+        > with the page and the name on it. You can also complain to <a
+          href="https://www.dvi.gov.lv/en">Latvia’s data protection authority</a
+        >.
       </p>
       <p>
-        To filter spam and abuse automatically, submitted note text, author name, and optional
-        website are sent over HTTPS to <a href="https://openrouter.ai/privacy">OpenRouter</a> so a
-        language model can classify whether the note should be published, held for review, or
-        rejected. Published and held notes are also sent to my private{' '}
-        <a href="https://telegram.org/privacy">Telegram</a> chat so I can moderate them.
-      </p>
-
-      <h2 id="github">Optional GitHub verification</h2>
-      <p>
-        Notes work without an account. If you choose to click <strong>Verify @github</strong>, you
-        are redirected through <a href="https://docs.github.com/en/site-policy/privacy-policies"
-          >GitHub</a
-        > OAuth with no extra permission scopes (public profile only). On return, the site sets a
-        single signed <code>HttpOnly</code> cookie (<code>__Host-gh</code>, valid for 30 days)
-        containing your public GitHub handle and display name so the form can pre-fill your name and
-        GitHub profile link (which you can edit) and show a verified badge. Clicking the clear
-        button beside your handle deletes the cookie immediately.
-      </p>
-
-      <h2 id="rights">Removing or updating data</h2>
-      <p>
-        Under the GDPR (EU 2016/679), our legal basis for aggregate security and rate-limiting
-        checks is legitimate interest (Art. 6(1)(f)), and posting a public note or verifying with
-        GitHub is done at your request. You can ask to access, correct, or delete any note you have
-        posted at any time by emailing <a href={`mailto:${site.email}`}>{site.email}</a> with the
-        page URL and the name on the note.
+        Under the GDPR, I handle comments because of my legitimate interest in having a discussion
+        here and keeping spam out of it (Art. 6(1)(f)), so you can object to it at any time.
       </p>
     </Article>
   </article>

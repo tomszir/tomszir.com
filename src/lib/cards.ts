@@ -73,8 +73,7 @@ export async function getCards(): Promise<Card[]> {
     lang: 'en' as const,
     label: site.name,
     title: 'Privacy policy',
-    description:
-      'What tomszir.com measures, what signals and notes store, and how language-model moderation works.',
+    description: 'What tomszir.com keeps about you: nothing, unless you write a comment.',
   }
   return [...pages, ...posts, ...products, privacy, sitePrivacy]
 }

@@ -46,8 +46,6 @@ Also useful:
 | `mise run fonts:vendor`        | Re-vendors and re-subsets the fonts from `vendor/fonts.lock.json`                      |
 | `mise run pigeonhtml:check`    | Fails if the PigeonHTML post's examples are out of date with `../pigeon` (or `PIGEON`) |
 | `mise run pigeonhtml:examples` | Regenerates them, and the sanitizer its editor runs, from that checkout                |
-| `mise run stats`               | Prints private page views, read-through %, referrers and signal totals from D1         |
-| `mise run mod`                 | Lists, approves, holds or deletes reader field notes in D1                             |
 | `pnpm run deploy`              | Builds and deploys to Cloudflare (needs `wrangler login`)                              |
 
 The dev server doesn't run the stamp step, so the build numbers show as dashes there. Restart it after renaming a content file or changing the content schema.
@@ -94,20 +92,9 @@ Text, links and code blocks as usual.
 
 A character the fonts don't have falls back to the system font. To use a new symbol, add it to `vendor/fonts.lock.json` and run `mise run fonts:vendor`.
 
-## Signals, field notes & private analytics
+## Comments
 
-Static pages still bypass the Worker (`run_worker_first: ["/api/*"]` in `wrangler.jsonc`); `src/worker/index.ts` handles `/api/*` on the same origin and creates its D1 tables automatically on first request.
-
-Cloudflare Workers Builds deploys automatically on every push to `main` (`pnpm build` then `npx wrangler deploy`, provisioning the `tomszir-site` D1 database and `tomszir_events` Analytics Engine dataset from `wrangler.jsonc`—no manual `wrangler deploy` needed):
-
-In the **Cloudflare Dashboard → Workers & Pages → `tomszir-com` → Settings → Variables and Secrets**, add:
-
-- `HMAC_SECRET` _(required — 32+ random characters)_
-- `OPENROUTER_API_KEY` _(optional — auto-moderates via `openai/gpt-5-mini`; held for review if unset)_
-- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET` _(optional — inline Approve / Hold / Delete buttons; webhook registers automatically on first HTTPS boot)_
-- `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` _(optional — stateless `@github` badge; callback URL `https://tomszir.com/api/verify/github/callback`)_
-
-For local testing, run `pnpm build && pnpm wrangler dev` (optionally copying `.dev.vars.example` to `.dev.vars`).
+Posts and product pages have comments from [Klakkit](https://klakkit.dev), added by `src/components/Comments.astro`. Approve them in [its inbox](https://app.klakkit.dev). They show up on localhost too, but can only be posted on tomszir.com.
 
 ## Licence
 

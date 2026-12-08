@@ -1,0 +1,44 @@
+---
+/**
+ * A page's comments, shown by Klakkit in a frame from embed.klakkit.dev. A page with them passes
+ * `comments` to Base, which lets that frame and its script through the Content-Security-Policy.
+ */
+import { COMMENTS_SCRIPT } from '../lib/comments'
+
+interface Props {
+  /** The page's path, such as `/writing/pigeonhtml`. Changing it starts an empty thread. */
+  thread: string
+}
+
+const { thread } = Astro.props
+---
+
+<section class="section no-print" aria-label="Comments">
+  <div class="comments">
+    <script is:inline async src={COMMENTS_SCRIPT} data-site="tomszir-com" data-thread={thread}
+    ></script>
+    <noscript>
+      <p class="muted">Comments need JavaScript.</p>
+    </noscript>
+  </div>
+</section>
+
+<style>
+  /* In the content column with no label beside it, since the frame has its own heading. The frame
+     keeps 4px around its content for focus rings. */
+  .comments {
+    grid-column: 2;
+    max-width: calc(var(--content-width) + 8px);
+    margin-inline: -4px;
+  }
+
+  @media (max-width: 960px) {
+    .section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .comments {
+      grid-column: 1;
+    }
+  }
+</style>

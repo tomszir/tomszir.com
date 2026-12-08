@@ -3,10 +3,10 @@ import { getImage, Image, Picture } from 'astro:assets'
 import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
 import Article from '../../components/Article.astro'
+import Comments from '../../components/Comments.astro'
 import Icon from '../../components/Icon.astro'
 import JsonLd from '../../components/JsonLd.astro'
 import Lightbox from '../../components/Lightbox.astro'
-import Signals from '../../components/Signals.astro'
 import Base from '../../layouts/Base.astro'
 import { formatDate, getPosts, readingMinutes } from '../../lib/posts'
 import {
@@ -64,7 +64,7 @@ const writeUp = await getWriteUp(product)
 const rendered = writeUp ? await render(writeUp) : undefined
 ---
 
-<Base title={name} description={description} codeFont={Boolean(writeUp)}>
+<Base title={name} description={description} codeFont={Boolean(writeUp)} comments>
   {install.length > 0 && <JsonLd slot="head" data={productData(product)} />}
   <article class="container">
     <header class="page-head product-head">
@@ -213,7 +213,7 @@ const rendered = writeUp ? await render(writeUp) : undefined
         </div>
       )
     }
-    <Signals postKey={`building/${product.id}`} headings={rendered?.headings ?? []} />
+    <Comments thread={`/building/${product.id}`} />
     {
       story && (
         <section class="section" aria-labelledby="story-title">
